@@ -113,6 +113,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     return DEFAULT_SETTINGS;
   });
   settings = loadedSettings;
+  initTheme(loadedSettings);
   // Notify all listeners (including diagram node views) that settings are ready.
   // initEditor() runs before loadSettings(), so node views captured empty defaults.
   store.emit({ type: 'settings:changed', settings: loadedSettings });

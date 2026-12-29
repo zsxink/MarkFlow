@@ -31,7 +31,7 @@ describe('settings panel', () => {
     expect(loadSettings).toHaveBeenCalledOnce();
     expect((document.getElementById('setting-fontsize') as HTMLSelectElement).value).toBe('20');
     expect(document.getElementById('setting-autosave')!.classList.contains('active')).toBe(false);
-    expect(setTheme).toHaveBeenCalledWith('dark');
+    expect(setTheme).toHaveBeenCalledWith('dark', false);
     expect((document.getElementById('source-editor') as HTMLTextAreaElement).style.fontSize).toBe('20px');
     const highlightGroup = document.getElementById('setting-codehighlight')!.closest('.settings-group');
     expect(highlightGroup?.querySelector('.settings-group-title')?.textContent).toBe('代码块');
@@ -70,6 +70,29 @@ describe('settings panel', () => {
     await flush(); await flush();
     expect(toggle.classList.contains('active')).toBe(true);
     expect(saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ fileBrowserShowUnsupportedFiles: true }));
+  });
+
+  it('applies the follow-system switch while retaining the selected manual theme', async () => {
+    loadSettings.mockResolvedValue({ theme: 'sepia', followSystemTheme: false });
+    await openSettingsPanel();
+    const toggle = document.getElementById('setting-follow-system')!;
+    for (const followSystemTheme of [true, false]) {
+      toggle.click();
+      await flush();
+      expect(setTheme).toHaveBeenLastCalledWith('sepia', followSystemTheme);
+      expect(saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'sepia', followSystemTheme }));
+    }
+  });
+
+  it('turns off system following when a swatch is explicitly selected', async () => {
+    loadSettings.mockResolvedValue({ theme: 'light', followSystemTheme: true });
+    await openSettingsPanel();
+    expect(setTheme).toHaveBeenLastCalledWith('light', true);
+    document.querySelector<HTMLElement>('.theme-swatch[data-theme="sepia"]')!.click();
+    await flush();
+    expect(document.getElementById('setting-follow-system')!.getAttribute('aria-checked')).toBe('false');
+    expect(setTheme).toHaveBeenLastCalledWith('sepia', false);
+    expect(saveSettings).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'sepia', followSystemTheme: false }));
   });
 
   it('hydrates the unsupported-files toggle from a stored true value', async () => {

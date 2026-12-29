@@ -21,6 +21,7 @@ import {
   buildSettingsFromUI,
   readDocumentLimitsFromUI,
   setInputValue,
+  setToggleState,
   validateDocumentLimits,
   type Theme,
 } from './fields';
@@ -88,6 +89,7 @@ function bindSettingsEvents(hide: () => void) {
       const theme = (swatch as HTMLElement).dataset.theme as Theme;
       document.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('selected'));
       swatch.classList.add('selected');
+      setToggleState('setting-follow-system', false);
       setTheme(theme);
       void persistSettingsFromUI();
     });
@@ -170,7 +172,7 @@ async function hydrateSettingsUI(root: HTMLElement) {
 }
 
 function applyRuntimeSettings(settings: Settings) {
-  setTheme(String(settings.theme ?? 'light') as Theme);
+  setTheme(settings.theme, settings.followSystemTheme === true);
 
   const sidebar = document.getElementById('sidebar');
   if (sidebar) sidebar.classList.toggle('collapsed', settings.showSidebar === false);
